@@ -1,0 +1,26 @@
+name: Docker example CI
+
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      IMAGE: coala-vibe-demo:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build --tag "$IMAGE" .
+      - name: Check container response
+        run: |
+          docker run --detach --name study-ci --publish 127.0.0.1:18085:8080 "$IMAGE"
+          trap 'docker rm -f study-ci >/dev/null' EXIT
+          response=$(curl -fsS --retry 8 --retry-all-errors --retry-delay 1 --retry-max-time 15 --max-time 2 http://127.0.0.1:18085/healthz)
+          test "$response" = ok

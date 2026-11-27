@@ -1,0 +1,13 @@
+name: coala-vibe-week5
+
+services:
+  demo:
+    build: .
+    image: coala-vibe-demo:local
+    ports:
+      - "127.0.0.1:18085:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2).read().strip() == b'ok'"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
